@@ -8,10 +8,6 @@ authors = [
   { name = "Muhammad Labeeb"},
   { email = "muhammad.labeeb@arbisoft.com" },
 ]
-maintainers = [
-  { name = "Rahat Ali" },
-  { email = "rahat.ali@arbisoft.com" },
-]
 license = { text = "AGPL-3.0-only" }
 
 readme = {file = "README.rst", content-type = "text/x-rst"}
