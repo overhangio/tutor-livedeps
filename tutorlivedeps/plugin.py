@@ -5,7 +5,7 @@ from glob import glob
 import click
 import importlib_resources
 from tutor import config as tutor_config
-from tutor import hooks
+from tutor import exceptions, hooks
 from tutor.commands.context import Context
 
 from .__about__ import __version__
@@ -21,6 +21,22 @@ hooks.Filters.CONFIG_DEFAULTS.add_items(
         ("LIVEDEPS", []),
     ]
 )
+
+
+@hooks.Actions.CONFIG_LOADED.add()
+def _check_livedeps_bucket(config: dict[str, t.Any]) -> None:
+    """
+    The archive is stored in a private bucket that tutor-objectstorage creates
+    when this plugin is enabled. Fail early with a clear message rather than
+    with an undefined template variable or a missing bucket at runtime.
+    """
+    if not config.get("OBJSTORAGE_LIVEDEPS_BUCKET_NAME"):
+        raise exceptions.TutorError(
+            "livedeps stores its packages in a private bucket created by "
+            "tutor-objectstorage, but OBJSTORAGE_LIVEDEPS_BUCKET_NAME is not set. "
+            "Enable the objectstorage plugin and upgrade it to a version that "
+            "provides this setting."
+        )
 
 
 ########################################

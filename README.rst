@@ -22,9 +22,23 @@ Then install and enable livedeps:
 
 ``tutor plugins enable livedeps``
 
-Then build the openedx image:
+Then create the private ``livedeps`` bucket and build the openedx image:
+
+``tutor local do init --limit=objectstorage``
 
 ``tutor images build openedx``
+
+The packages are stored in a dedicated, private bucket (``OBJSTORAGE_LIVEDEPS_BUCKET_NAME``, ``livedeps`` by default) that tutor-objectstorage creates when this plugin is enabled. With the ``external_s3`` backend, create that bucket yourself and keep it private.
+
+Upgrading from a version that stored packages in the public bucket
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Earlier versions stored the package archive in the public ``OBJSTORAGE_BUCKET_NAME`` bucket. After upgrading, run::
+
+    tutor local do init --limit=objectstorage
+    tutor local do livedeps
+
+The first command creates the private bucket; the second moves the archive into it and deletes the old public copy. Until then, the old archive keeps being used, so installed packages keep working.
 
 
 Configuration
