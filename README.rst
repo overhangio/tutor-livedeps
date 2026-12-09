@@ -8,7 +8,7 @@ Installation
 
 This plugin stores the built packages in a private object storage bucket, so it depends on a plugin that provides one. It uses `tutor-objectstorage <https://github.com/overhangio/tutor-objectstorage>`_ (RustFS by default; Azure and external S3 are also supported), the successor to the archived tutor-minio. Install and enable it first — it is not yet published on PyPI, so install it from Git:
 
-``pip install git+https://github.com/overhangio/tutor-objectstorage.git@release``
+``pip install git+https://github.com/overhangio/tutor-objectstorage.git``
 
 ``tutor plugins enable objectstorage``
 
