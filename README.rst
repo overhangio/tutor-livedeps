@@ -6,7 +6,7 @@ This is a plugin for `Tutor <https://docs.tutor.edly.io>`_ that provides real ti
 Installation
 ------------
 
-This plugin stores the built packages in Open edX's default Django file storage, so it depends on a plugin that points that storage at an object store. It uses `tutor-objectstorage <https://github.com/overhangio/tutor-objectstorage>`_ (RustFS by default; Azure and external S3 are also supported), the successor to the archived tutor-minio. Install and enable it first — it is not yet published on PyPI, so install it from Git:
+This plugin stores the built packages in a private object storage bucket, so it depends on a plugin that provides one. It uses `tutor-objectstorage <https://github.com/overhangio/tutor-objectstorage>`_ (RustFS by default; Azure and external S3 are also supported), the successor to the archived tutor-minio. Install and enable it first — it is not yet published on PyPI, so install it from Git:
 
 ``pip install git+https://github.com/overhangio/tutor-objectstorage.git``
 
@@ -22,9 +22,26 @@ Then install and enable livedeps:
 
 ``tutor plugins enable livedeps``
 
-Then build the openedx image:
+Then create the private ``livedeps`` bucket and build the openedx image:
+
+``tutor local do init --limit=objectstorage``
 
 ``tutor images build openedx``
+
+The packages are stored in a dedicated, private bucket (``OBJSTORAGE_LIVEDEPS_BUCKET_NAME``, ``livedeps`` by default) that tutor-objectstorage creates when this plugin is enabled. With the ``external_s3`` backend, create that bucket yourself and keep it private.
+
+Upgrading from a version that stored packages in the public bucket
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Earlier versions stored the package archive in the public ``OBJSTORAGE_BUCKET_NAME`` bucket. After upgrading both plugins, run::
+
+    tutor config save
+    tutor local do init --limit=objectstorage
+    tutor images build openedx
+    tutor local start -d
+    tutor local do livedeps
+
+In order: these create the private bucket, rebuild the openedx image so it contains the new ``livedeps`` script, restart the platform on that image, and finally move the archive into the private bucket and delete the old public copy. The image must be rebuilt first: ``do livedeps`` runs the script from the image, and the old script would upload the archive to the public bucket again. Until the last command runs, the old archive keeps being used, so installed packages keep working.
 
 
 Configuration
