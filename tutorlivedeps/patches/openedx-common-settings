@@ -8,3 +8,14 @@ sys.path.insert(
     0,
     f"/openedx/livedeps/deps/lib/python{sys.version_info.major}.{sys.version_info.minor}/site-packages",
 )
+
+# Private storage for the livedeps archive, in its own bucket created by
+# tutor-objectstorage. It is read server-side only, and can contain private
+# packages, so it must not use the public default bucket.
+STORAGES["livedeps"] = {
+    "BACKEND": "storages.backends.s3boto3.S3Boto3Storage",
+    "OPTIONS": {
+        "bucket_name": "{{ OBJSTORAGE_LIVEDEPS_BUCKET_NAME }}",
+        "default_acl": None,
+    },
+}
