@@ -18,7 +18,7 @@ build-pythonpackage: ## Build the "tutor-livedeps" python package for upload to 
 	python -m build --sdist
 
 test-pythonpackage: build-pythonpackage ## Test that package can be uploaded to pypi
-	twine check dist/tutor_livedeps-$(shell make version).tar.gz
+	twine check dist/tutor_livedeps-$(shell $(MAKE) --no-print-directory version).tar.gz
 
 format: ## Format code automatically
 	ruff format ${SRC_DIRS}
@@ -33,7 +33,7 @@ bootstrap-dev: ## Install dev requirements
 # release, so no version specifier can name their main branch and they have to be
 # installed from git. --no-deps keeps their own Tutor pin out of this resolution.
 bootstrap-dev-main: ## Install dev requirements against the plugin main branches
-	pip install --no-deps "tutor-minio @ git+https://github.com/overhangio/tutor-minio@main"
+	pip install --no-deps "tutor-objectstorage @ git+https://github.com/overhangio/tutor-objectstorage@main"
 	$(MAKE) bootstrap-dev
 
 changelog-entry: ## Create a new changelog entry.
